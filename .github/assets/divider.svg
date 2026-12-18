@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="16" viewBox="0 0 480 16" role="img" aria-label="CLI Section Divider">
+  <line x1="0" y1="8" x2="210" y2="8" stroke="#262626" stroke-width="1"/>
+  <line x1="270" y1="8" x2="480" y2="8" stroke="#262626" stroke-width="1"/>
+  <text x="223" y="11" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" fill="#525252">[</text>
+  <circle cx="240" cy="8" r="2.2" fill="#F5F5F5">
+    <animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="252" y="11" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" fill="#525252">]</text>
+</svg>

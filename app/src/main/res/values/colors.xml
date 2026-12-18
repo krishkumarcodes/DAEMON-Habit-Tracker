@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="daemon_black">#FF000000</color>
+    <color name="daemon_white">#FFFFFFFF</color>
+    <color name="daemon_ink_dark">#FFF5F5F5</color>
+    <color name="daemon_dim_dark">#FF8C8C8C</color>
+    <color name="daemon_surface_dark">#FF0C0C0C</color>
+    <color name="daemon_hairline_dark">#FF262626</color>
+    <color name="notif_ink">#FF0A0A0A</color>
+    <color name="notif_dim">#FF6B6B6B</color>
+</resources>
