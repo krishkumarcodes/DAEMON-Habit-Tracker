@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="64" viewBox="0 0 520 64" role="img" aria-label="Download DAEMON v1.1 Latest Stable APK">
+  <rect width="520" height="64" fill="#000000" rx="8"/>
+  <rect x="2" y="2" width="516" height="60" fill="#F5F5F5" stroke="#F5F5F5" stroke-width="1.5" rx="7"/>
+  <rect x="14" y="18" width="10" height="28" fill="#0A0A0A" rx="1">
+    <animate attributeName="opacity" values="1;1;0.25;1" dur="1.4s" repeatCount="indefinite"/>
+  </rect>
+  <text x="36" y="38" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#0A0A0A" letter-spacing="0.8">↓  DOWNLOAD DAEMON v1.1  ·  STABLE / LATEST (.APK)</text>
+  <text x="502" y="38" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#525252">▸</text>
+</svg>
