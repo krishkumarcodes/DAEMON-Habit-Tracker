@@ -98,7 +98,7 @@ fun OnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "> daemon init [${step + 1}/3]",
+                    text = "daemon · setup ${step + 1}/3",
                     style = MaterialTheme.typography.titleSmall,
                     color = palette.ink
                 )
@@ -308,7 +308,7 @@ fun OnboardingScreen(
                         notifMessage?.let { msg ->
                             Spacer(modifier = Modifier.height(14.dp))
                             Text(
-                                text = "> $msg",
+                                text = msg,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.ink
                             )

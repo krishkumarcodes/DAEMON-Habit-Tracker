@@ -5,7 +5,7 @@
 <h1>DAEMON &nbsp;<code>[Offline CLI Habit Tracker]</code></h1>
 
 <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest">
-  <img src="https://img.shields.io/badge/release-v1.3%20stable%20%7C%20latest-F5F5F5?style=flat-square&labelColor=0C0C0C" alt="Latest Stable Release v1.3" />
+  <img src="https://img.shields.io/badge/release-v1.4%20stable%20%7C%20latest-F5F5F5?style=flat-square&labelColor=0C0C0C" alt="Latest Stable Release v1.4" />
 </a>
 <a href="LICENSE">
   <img src="https://img.shields.io/badge/license-MIT-262626?style=flat-square&labelColor=0C0C0C&color=F5F5F5" alt="MIT License" />
@@ -16,13 +16,13 @@
 
 <br /><br />
 
-<a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.3.apk">
-  <img src=".github/assets/download-btn.svg" alt="Download DAEMON v1.3 Stable Latest APK" width="600" />
+<a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.4.apk">
+  <img src=".github/assets/download-btn.svg" alt="Download DAEMON v1.4 Stable Latest APK" width="600" />
 </a>
 
 <br />
 
-<sub><b>Latest Stable Build:</b> <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest"><code>v1.3 (Stable / Latest)</code></a> &nbsp;·&nbsp; <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.3.apk">Direct APK</a> &nbsp;·&nbsp; <a href="APK/DAEMON-v1.3.apk">Repo APK</a> &nbsp;·&nbsp; <a href="APK/CHANGELOG.md">Changelog</a></sub>
+<sub><b>Latest Stable Build:</b> <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest"><code>v1.3 (Stable / Latest)</code></a> &nbsp;·&nbsp; <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.4.apk">Direct APK</a> &nbsp;·&nbsp; <a href="APK/DAEMON-v1.4.apk">Repo APK</a> &nbsp;·&nbsp; <a href="APK/CHANGELOG.md">Changelog</a></sub>
 
 <br /><br />
 
@@ -44,7 +44,7 @@
 
 | Version | Status | Package | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v1.3`** | `STABLE · LATEST` | [**`DAEMON-v1.3.apk`**](https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.3.apk) &nbsp;([mirror](APK/DAEMON-v1.3.apk)) | Startup & service stability fixes, scrollable sheets, full v3 engine · [`CHANGELOG`](APK/CHANGELOG.md) |
+| **`v1.4`** | `STABLE · LATEST` | [**`DAEMON-v1.4.apk`**](https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases/latest/download/DAEMON-v1.4.apk) &nbsp;([mirror](APK/DAEMON-v1.4.apk)) | Minimal UI redesign across every screen, cleaner cards & navigation · [`CHANGELOG`](APK/CHANGELOG.md) |
 
 > **Seamless Upgrade Guarantee:** Allow installs from your browser or file manager on Android 8.0+ (API 26+). Every release from `v1.1` onward shares the same signing key (`com.showden.daemon`) and automatic Room database migrations so newer versions install directly over older ones without losing habits, streaks, XP, or backups.
 
@@ -52,6 +52,7 @@
 
 | Version | Status | Quick Download | Changelog |
 | :--- | :--- | :--- | :--- |
+| `v1.3` | `ARCHIVED` | <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/raw/main/APK/DAEMON-v1.3.apk"><img src=".github/assets/download-btn-v1.3.svg" alt="Download DAEMON v1.3 APK" width="196" /></a> | [v1.3 Notes](APK/CHANGELOG.md#v13-versioncode-4) |
 | `v1.1` | `ARCHIVED` | <a href="https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/raw/main/APK/DAEMON-v1.1.apk"><img src=".github/assets/download-btn-v1.1.svg" alt="Download DAEMON v1.1 APK" width="196" /></a> | [v1.1 Notes](APK/CHANGELOG.md#v11-versioncode-2) |
 
 <p align="center"><img src=".github/assets/divider.svg" width="440" alt="---" /></p>
@@ -112,8 +113,9 @@ Clean **MVVM + Domain** Android project structured under `com.showden.daemon`:
 DAEMON-Habit-Tracker/
 ├── APK/
 │   ├── CHANGELOG.md                     # Versioned release notes
-│   ├── DAEMON-v1.3.apk                  # Latest stable signed APK
-│   └── DAEMON-v1.1.apk                  # Archived previous signed APK
+│   ├── DAEMON-v1.4.apk                  # Latest stable signed APK
+│   ├── DAEMON-v1.3.apk                  # Archived v1.3 signed APK
+│   └── DAEMON-v1.1.apk                  # Archived v1.1 signed APK
 └── app/src/
     ├── main/java/com/showden/daemon/
     │   ├── DaemonApplication.kt         # App graph, channels & WorkManager init

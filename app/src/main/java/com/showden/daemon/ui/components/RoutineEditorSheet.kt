@@ -126,7 +126,7 @@ fun RoutineEditorSheet(
 
             if (selectedIds.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(14.dp))
-                Text("## chain order (${selectedIds.size})", style = MaterialTheme.typography.labelLarge, color = palette.ink)
+                Text("chain order (${selectedIds.size})", style = MaterialTheme.typography.labelMedium, color = palette.dim)
                 Spacer(modifier = Modifier.height(6.dp))
                 val byId = availableHabits.associateBy { it.id }
                 selectedIds.forEachIndexed { idx, hid ->
@@ -186,7 +186,7 @@ fun RoutineEditorSheet(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text("## select habits", style = MaterialTheme.typography.labelLarge, color = palette.ink)
+            Text("select habits", style = MaterialTheme.typography.labelMedium, color = palette.dim)
             if (availableHabits.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 CliInput(

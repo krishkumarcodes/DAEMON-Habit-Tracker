@@ -114,6 +114,7 @@ fun ProfileScreen(
     val scope = rememberCoroutineScope()
 
     var activeSection by rememberSaveable { mutableStateOf<MeSection?>(null) }
+    var expandedCoreGroups by rememberSaveable { mutableStateOf(setOf("skins")) }
     var showArchivedSheet by remember { mutableStateOf(false) }
     var showStagePicker by remember { mutableStateOf(false) }
     var showResetHourPicker by remember { mutableStateOf(false) }
@@ -224,37 +225,28 @@ fun ProfileScreen(
                     )
                 }
 
-                // Clean $ whoami readout: only Core (tap for Flex Card), name, XP, and one-line trophy count
+                // Clean $ whoami readout: Core (tap for Flex Card), handle, XP, and subtle flex hint
                 item(key = "whoami") {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                            DaemonCoreDotMatrix(
+                                percent = state.corePercent,
+                                stage = state.coreStage,
+                                state = state.coreState,
+                                skinId = state.prefs.selectedCoreSkin,
+                                palette = palette,
+                                reducedMotion = state.prefs.reducedMotion,
+                                pulseTick = 0L,
                                 modifier = Modifier
+                                    .size(68.dp)
                                     .clickable(role = Role.Button, onClick = onOpenFlexCard)
                                     .testTag("me_core_flex_trigger")
-                            ) {
-                                DaemonCoreDotMatrix(
-                                    percent = state.corePercent,
-                                    stage = state.coreStage,
-                                    state = state.coreState,
-                                    skinId = state.prefs.selectedCoreSkin,
-                                    palette = palette,
-                                    reducedMotion = state.prefs.reducedMotion,
-                                    pulseTick = 0L,
-                                    modifier = Modifier.size(72.dp)
-                                )
-                                Text(
-                                    text = "flex ↗",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = palette.dim
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(14.dp))
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${state.prefs.username}@daemon",
@@ -264,6 +256,7 @@ fun ProfileScreen(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.clickable(role = Role.Button) { showRenameDialog = true }
                                 )
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = "lv ${state.levelProgress.level} ${state.coreStage.label.lowercase(Locale.ROOT)} · ${state.levelProgress.currentLevelXp}/${state.levelProgress.xpForNextLevel} xp",
                                     style = MaterialTheme.typography.bodySmall,
@@ -271,7 +264,7 @@ fun ProfileScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 CliProgressBar(
                                     progress = state.levelProgress.progressFraction,
                                     segments = 10,
@@ -279,7 +272,7 @@ fun ProfileScreen(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "$unlockedCount / ${AchievementEngine.catalog.size} trophies unlocked",
+                                    text = "$unlockedCount/${AchievementEngine.catalog.size} trophies · tap core to flex",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.dim,
                                     maxLines = 1,
@@ -288,12 +281,7 @@ fun ProfileScreen(
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
                     CliHairline()
-                }
-
-                item(key = "menu_hdr") {
-                    CliSectionHeader(title = "system menu")
                 }
 
                 item(key = "menu_rows") {
@@ -367,7 +355,7 @@ fun ProfileScreen(
                             )
                         }
                         Text(
-                            text = "${state.prefs.username}@daemon ~/me/${section.title} $",
+                            text = "me / ${section.title}",
                             style = MaterialTheme.typography.titleSmall,
                             color = palette.ink,
                             maxLines = 1,
@@ -385,6 +373,14 @@ fun ProfileScreen(
                             viewModel = viewModel,
                             previewStage = previewStage,
                             tapReactionTick = coreTapTick,
+                            expandedGroups = expandedCoreGroups,
+                            onToggleGroup = { key ->
+                                expandedCoreGroups = if (expandedCoreGroups.contains(key)) {
+                                    expandedCoreGroups - key
+                                } else {
+                                    expandedCoreGroups + key
+                                }
+                            },
                             onTapCorePreview = { coreTapTick = System.currentTimeMillis() },
                             onSelectPreviewStage = { previewStage = it },
                             onOpenStagePicker = { showStagePicker = true }

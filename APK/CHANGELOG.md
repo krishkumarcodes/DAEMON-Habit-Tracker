@@ -2,7 +2,13 @@
 
 All compiled release APKs from `v1.1` onward are archived in [`APK/`](./) alongside [GitHub Releases](https://github.com/krishkumarcodes/DAEMON-Habit-Tracker/releases).
 
-## v1.3 — Stable & Latest (`versionCode 4`)
+## v1.4 — Stable & Latest (`versionCode 5`)
+
+- **Minimal UI Redesign Across Every Section**: softened structural hairlines, removed noisy `##` prefixes and dotted leaders across section headers and spec tables, replaced heavy solid bottom navigation blocks with crisp underline indicators and a cleaner `+` center button.
+- **Today, Stats & Library Polish**: streamlined Core hero metadata, converted Daily Quest into a subtle chip, replaced chunky week-strip blocks with clean selected day pills and minimal completion bars, trimmed redundant habit subtitles, rounded telemetry charts & Month Calendar indicators, and removed the redundant Library category dot-matrix banner.
+- **Profile, Core, Help & About Cleanup**: made Core skins, sound packs, header emblems, flex card frames, and the 60-level path cleanly collapsible by group, converted heavy bordered Help feature boxes into crisp minimal demo rows, simplified About & License blocks, and updated live repository links.
+
+## v1.3 (`versionCode 4`)
 - **Startup Crash Fix & Hardening**: resolved immediate launch `NullPointerException` (`DaemonViewModel` flow initialization ordering), hardened `TimerForegroundService` Android 12+ foreground promotion & lifecycle recovery, made habit/routine/session/archive bottom sheets cleanly scrollable on compact screens, and preserved Profile sub-section state across navigation.
 - **Quick Actions Command Bar**: live natural-phrase interpreter (`done water`, `focus 25`, `back up`, `light mode`) with single-tap preview alongside advanced command syntax.
 - **250 Unique Lucide Icons**: expanded monochrome 24dp vector catalog with zero duplicates across 10 categories.

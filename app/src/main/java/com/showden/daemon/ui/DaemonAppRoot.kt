@@ -788,8 +788,8 @@ private fun FloatingCreateSquareButton(
     Column(
         modifier = Modifier
             .size(88.dp)
-            .background(palette.bg, RoundedCornerShape(2.dp))
-            .border(1.5.dp, palette.ink, RoundedCornerShape(2.dp))
+            .background(palette.surface, RoundedCornerShape(4.dp))
+            .border(1.dp, palette.ink.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -863,8 +863,8 @@ private fun DaemonBottomBar(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .background(if (isCreateOpen) palette.ink else palette.bg, RoundedCornerShape(2.dp))
-                        .border(1.dp, palette.ink, RoundedCornerShape(2.dp)),
+                        .background(if (isCreateOpen) palette.ink else palette.surface, RoundedCornerShape(4.dp))
+                        .border(1.dp, if (isCreateOpen) palette.ink else palette.hairline, RoundedCornerShape(4.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     DaemonIcon(
@@ -899,18 +899,28 @@ private fun NavTabText(
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = 2.dp, vertical = 6.dp)
-            .background(if (selected) palette.ink else Color.Transparent, RoundedCornerShape(2.dp))
             .clickable(role = Role.Tab, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) palette.bg else palette.dim,
-            maxLines = 1
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = if (selected) palette.ink else palette.dim,
+                maxLines = 1
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Box(
+                modifier = Modifier
+                    .width(if (selected) 14.dp else 0.dp)
+                    .height(2.dp)
+                    .background(if (selected) palette.ink else Color.Transparent)
+            )
+        }
     }
 }

@@ -75,7 +75,7 @@ private val spotlightSteps = listOf(
     SpotlightStep(
         title = "library",
         iconKey = "book_open",
-        diagram = "[all] · [health] · [focus] · ## starter routines",
+        diagram = "[all] · [health] · [focus] · starter routines",
         body = "browse 70+ templates with pre-wired 12 session styles (breathe, focus, workout, read, hydrate, code).",
         zoneHint = "lib tab"
     ),

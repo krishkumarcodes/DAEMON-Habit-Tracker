@@ -79,7 +79,7 @@ fun CliHairline(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier.fillMaxWidth(),
         thickness = 1.dp,
-        color = DaemonTheme.palette.hairline
+        color = DaemonTheme.palette.hairline.copy(alpha = 0.5f)
     )
 }
 
@@ -110,7 +110,7 @@ fun CliHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
@@ -118,7 +118,7 @@ fun CliHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "$username@daemon ~/$path $",
+                text = "$username@daemon ~/$path",
                 style = MaterialTheme.typography.titleSmall,
                 color = palette.ink,
                 maxLines = 1,
@@ -127,14 +127,14 @@ fun CliHeader(
             Spacer(modifier = Modifier.width(6.dp))
             Box(
                 modifier = Modifier
-                    .width(8.dp)
-                    .height(16.dp)
+                    .width(6.dp)
+                    .height(14.dp)
                     .background(if (cursorVisible) palette.ink else Color.Transparent)
             )
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             content = actions
         )
     }
@@ -514,28 +514,25 @@ fun CliProgressBar(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("[", style = MaterialTheme.typography.bodyMedium, color = palette.dim)
         Canvas(
             modifier = Modifier
                 .weight(1f)
-                .height(14.dp)
-                .padding(horizontal = 4.dp)
+                .height(8.dp)
         ) {
             val gap = 2.dp.toPx()
             val totalGap = gap * (segments - 1)
             val segW = ((size.width - totalGap) / segments).coerceAtLeast(2f)
-            val blockH = size.height * 0.72f
+            val blockH = size.height * 0.75f
             val topY = (size.height - blockH) / 2f
             for (i in 0 until segments) {
                 val x = i * (segW + gap)
                 drawRect(
-                    color = if (i < filledCount) palette.ink else palette.hairline,
+                    color = if (i < filledCount) palette.ink else palette.hairline.copy(alpha = 0.55f),
                     topLeft = Offset(x, topY),
                     size = Size(segW, blockH)
                 )
             }
         }
-        Text("]", style = MaterialTheme.typography.bodyMedium, color = palette.dim)
         if (showPercent) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -592,32 +589,25 @@ fun CliSectionHeader(
         .fillMaxWidth()
         .defaultMinSize(minHeight = 48.dp)
         .then(if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
-        .padding(horizontal = 20.dp, vertical = 10.dp)
+        .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp)
 
     Row(
         modifier = mod,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "## ${title.lowercase()}",
+            text = title.lowercase(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = palette.ink,
+            color = palette.dim,
             maxLines = 1
         )
-        Text(
-            text = " ········································",
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.hairline,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier.weight(1f)
-        )
+        Spacer(modifier = Modifier.weight(1f))
         if (!trailing.isNullOrBlank()) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = trailing,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = palette.dim,
                 maxLines = 1
             )
@@ -644,7 +634,7 @@ fun CliKeyValueRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 5.dp),
+            .padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -653,14 +643,7 @@ fun CliKeyValueRow(
             color = palette.dim,
             maxLines = 1
         )
-        Text(
-            text = " .................................................. ",
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.hairline,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier.weight(1f)
-        )
+        Spacer(modifier = Modifier.weight(1f))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
@@ -690,8 +673,8 @@ fun CliMenuRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 52.dp)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .defaultMinSize(minHeight = 56.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -703,7 +686,7 @@ fun CliMenuRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!detail.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = detail,
                         style = MaterialTheme.typography.bodySmall,
@@ -715,12 +698,20 @@ fun CliMenuRow(
             }
             if (!trailing.isNullOrBlank()) {
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = trailing,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.dim,
-                    maxLines = 1
-                )
+                if (trailing == ">") {
+                    DaemonIcon(
+                        iconKey = "chevron_right",
+                        tint = palette.dim,
+                        modifier = Modifier.size(16.dp)
+                    )
+                } else {
+                    Text(
+                        text = trailing,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.dim,
+                        maxLines = 1
+                    )
+                }
             }
         }
         CliHairline()
@@ -803,19 +794,14 @@ fun CliBottomSheet(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(1.dp)
-                    .background(palette.ink)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 2.dp),
+                    .padding(top = 10.dp, bottom = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .width(36.dp)
-                        .height(2.dp)
+                        .width(32.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(2.dp))
                         .background(palette.hairline)
                 )
             }
@@ -842,7 +828,7 @@ fun CliBottomSheet(
                     Spacer(modifier = Modifier.width(4.dp))
                 }
                 Text(
-                    text = "$ $displayTitle",
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = palette.ink,
                     maxLines = 1,
@@ -862,7 +848,7 @@ fun CliBottomSheet(
                         text = "[x]",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = palette.ink
+                        color = palette.dim
                     )
                 }
             }

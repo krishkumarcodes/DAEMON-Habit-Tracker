@@ -180,51 +180,12 @@ fun LazyListScope.profileHelpSection(
     onTrySlideDemo: () -> Unit,
     onReplayGuide: () -> Unit
 ) {
-    item(key = "help_highlights") {
-        val palette = DaemonTheme.palette
+    item(key = "help_search") {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp)
         ) {
-            Text(
-                text = "## featured highlights",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = palette.dim
-            )
-
-            HelpHighlightCard(
-                badge = "FEATURE 01",
-                title = "flex card",
-                description = "9:16 profile snapshot with live Core, 12w heatmap, top trophies & 1080×1920 PNG export.",
-                onTry = onOpenFlexCard,
-                testTag = "help_try_flex"
-            )
-            HelpHighlightCard(
-                badge = "FEATURE 02",
-                title = "hold the core",
-                description = "press & hold the dot-matrix Core on Today for ~1s until the ring loads.",
-                onTry = onTryHoldCore,
-                testTag = "help_try_hold_core"
-            )
-            HelpHighlightCard(
-                badge = "FEATURE 03",
-                title = "session templates",
-                description = "12 custom session views including breathe, pomodoro focus, workout, read, hydrate & code.",
-                onTry = onTrySessionDemo,
-                testTag = "help_try_session"
-            )
-            HelpHighlightCard(
-                badge = "FEATURE 04",
-                title = "slide to complete",
-                description = "swipe right across the >>> track to finish any focus session cleanly.",
-                onTry = onTrySlideDemo,
-                testTag = "help_try_slide"
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
             CliInput(
                 value = searchQuery,
                 onValueChange = onSearchChange,
@@ -235,6 +196,37 @@ fun LazyListScope.profileHelpSection(
             )
         }
         CliHairline()
+    }
+
+    if (searchQuery.isBlank()) {
+        item(key = "help_highlights") {
+            CliSectionHeader(title = "interactive demos")
+            HelpHighlightRow(
+                title = "flex card",
+                description = "9:16 profile snapshot & 1080×1920 PNG export",
+                onTry = onOpenFlexCard,
+                testTag = "help_try_flex"
+            )
+            HelpHighlightRow(
+                title = "hold the core",
+                description = "press & hold the Core on Today for ~1s",
+                onTry = onTryHoldCore,
+                testTag = "help_try_hold_core"
+            )
+            HelpHighlightRow(
+                title = "session templates",
+                description = "12 custom session views for focus, breathe & more",
+                onTry = onTrySessionDemo,
+                testTag = "help_try_session"
+            )
+            HelpHighlightRow(
+                title = "slide to complete",
+                description = "swipe across the >>> track to finish any session",
+                onTry = onTrySlideDemo,
+                testTag = "help_try_slide"
+            )
+            CliSectionHeader(title = "guides")
+        }
     }
 
     val q = searchQuery.trim().lowercase(Locale.ROOT)
@@ -270,7 +262,7 @@ fun LazyListScope.profileHelpSection(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "## ${topic.title}",
+                            text = topic.title,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = palette.ink
@@ -327,8 +319,7 @@ fun LazyListScope.profileHelpSection(
 }
 
 @Composable
-private fun HelpHighlightCard(
-    badge: String,
+private fun HelpHighlightRow(
     title: String,
     description: String,
     onTry: () -> Unit,
@@ -338,51 +329,39 @@ private fun HelpHighlightCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.surface, RoundedCornerShape(2.dp))
-            .border(1.5.dp, palette.ink, RoundedCornerShape(2.dp))
-            .padding(14.dp)
+            .clickable(role = Role.Button, onClick = onTry)
+            .testTag(testTag)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 56.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .background(palette.ink, RoundedCornerShape(2.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.bg,
-                        maxLines = 1
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.ink
                 )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.dim
+                )
             }
-
-            CliButton(
-                text = "try it",
-                primary = true,
-                onClick = onTry,
-                modifier = Modifier.testTag(testTag)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = "try ↗",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = palette.ink
             )
         }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.dim
-        )
+        CliHairline()
     }
 }
 
@@ -515,20 +494,7 @@ fun LazyListScope.profileAboutSection(
                 color = palette.ink,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(14.dp))
-            Box(
-                modifier = Modifier
-                    .border(1.dp, palette.ink, RoundedCornerShape(2.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = "developer: KRISHKUMARCODES",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.ink
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             CliButton(
                 text = "github ↗",
                 primary = true,
@@ -551,13 +517,13 @@ fun LazyListScope.profileAboutSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             CliKeyValueRow(key = "app", value = "daemon")
             CliKeyValueRow(key = "version", value = BuildConfig.VERSION_NAME)
             CliKeyValueRow(key = "developer", value = "KRISHKUMARCODES")
             CliKeyValueRow(key = "network", value = "none (100% offline)")
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = "no accounts, no ads, no analytics, zero internet permission. every byte stays on your device.",
                 style = MaterialTheme.typography.bodySmall,
@@ -576,15 +542,10 @@ fun LazyListScope.profileAboutSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, palette.hairline, RoundedCornerShape(2.dp))
-                    .padding(12.dp)
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "lucide icons — isc license",
                     style = MaterialTheme.typography.titleSmall,
@@ -598,13 +559,8 @@ fun LazyListScope.profileAboutSection(
                     color = palette.dim
                 )
             }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, palette.hairline, RoundedCornerShape(2.dp))
-                    .padding(12.dp)
-            ) {
+            CliHairline()
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "jetbrains mono — sil open font license 1.1",
                     style = MaterialTheme.typography.titleSmall,

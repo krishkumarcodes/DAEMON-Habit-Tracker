@@ -57,6 +57,8 @@ fun LazyListScope.profileCoreSection(
     viewModel: DaemonViewModel,
     previewStage: CoreStage,
     tapReactionTick: Long,
+    expandedGroups: Set<String>,
+    onToggleGroup: (String) -> Unit,
     onTapCorePreview: () -> Unit,
     onSelectPreviewStage: (CoreStage) -> Unit,
     onOpenStagePicker: () -> Unit
@@ -67,12 +69,12 @@ fun LazyListScope.profileCoreSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
-                    .size(152.dp)
+                    .size(144.dp)
                     .clickable(role = Role.Button, onClick = {
                         onTapCorePreview()
                         if (state.prefs.soundsEnabled) {
@@ -92,28 +94,21 @@ fun LazyListScope.profileCoreSection(
                     pulseTick = tapReactionTick,
                     tapReactionTick = tapReactionTick,
                     modifier = Modifier
-                        .size(144.dp)
+                        .size(136.dp)
                         .alpha(if (stageUnlocked) 1f else 0.65f)
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "stage %02d · ${previewStage.label.lowercase(Locale.ROOT)} (lv ${previewStage.minLevel}+)".format(previewStage.stageNumber),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = palette.ink
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = previewStage.description.lowercase(Locale.ROOT),
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.dim
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "idle: ${previewStage.idleAnimationLabel} · unlock: ${previewStage.milestoneUnlockLabel}" +
-                    if (previewStage == CoreStage.AUTOMATON) " · tap core" else "",
-                style = MaterialTheme.typography.labelSmall,
                 color = palette.dim
             )
         }
@@ -121,111 +116,152 @@ fun LazyListScope.profileCoreSection(
         CliMenuRow(
             label = "preview stage",
             detail = "stage %02d · ${previewStage.label.lowercase(Locale.ROOT)}".format(previewStage.stageNumber),
-            trailing = "[pick]",
+            trailing = "pick",
             onClick = onOpenStagePicker
         )
     }
 
     val lv = state.levelProgress.level
+    val skinsExpanded = expandedGroups.contains("skins")
+    val soundsExpanded = expandedGroups.contains("sounds")
+    val badgesExpanded = expandedGroups.contains("badges")
+    val framesExpanded = expandedGroups.contains("frames")
+    val levelPathExpanded = expandedGroups.contains("level_path")
 
     item(key = "core_skins_hdr") {
-        CliSectionHeader(title = "core skins")
-    }
-    items(
-        XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.CORE_SKIN },
-        key = { "skin_${it.id}" }
-    ) { item ->
-        val unlocked = lv >= item.requiredLevel
-        val selected = state.prefs.selectedCoreSkin == item.id
-        CliMenuRow(
-            label = item.name.lowercase(Locale.ROOT),
-            detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
-            trailing = when {
-                selected -> "[active]"
-                unlocked -> "[use]"
-                else -> "[lv ${item.requiredLevel}]"
-            },
-            onClick = {
-                if (unlocked) viewModel.updateSelectedCoreSkin(item.id)
-                else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
-            }
+        CliSectionHeader(
+            title = "core skins",
+            trailing = state.prefs.selectedCoreSkin,
+            expanded = skinsExpanded,
+            onToggle = { onToggleGroup("skins") }
         )
+    }
+    if (skinsExpanded) {
+        items(
+            XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.CORE_SKIN },
+            key = { "skin_${it.id}" }
+        ) { item ->
+            val unlocked = lv >= item.requiredLevel
+            val selected = state.prefs.selectedCoreSkin == item.id
+            CliMenuRow(
+                label = item.name.lowercase(Locale.ROOT),
+                detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
+                trailing = when {
+                    selected -> "active"
+                    unlocked -> "use"
+                    else -> "lv ${item.requiredLevel}"
+                },
+                onClick = {
+                    if (unlocked) viewModel.updateSelectedCoreSkin(item.id)
+                    else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
+                }
+            )
+        }
+    } else {
+        item(key = "core_skins_div") { CliHairline() }
     }
 
     item(key = "sound_packs_hdr") {
-        CliSectionHeader(title = "sound packs")
-    }
-    items(
-        XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.SOUND_PACK },
-        key = { "snd_${it.id}" }
-    ) { item ->
-        val unlocked = lv >= item.requiredLevel
-        val selected = state.prefs.selectedSoundPack == item.id
-        CliMenuRow(
-            label = item.name.lowercase(Locale.ROOT),
-            detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
-            trailing = when {
-                selected -> "[active]"
-                unlocked -> "[use]"
-                else -> "[lv ${item.requiredLevel}]"
-            },
-            onClick = {
-                if (unlocked) {
-                    viewModel.updateSelectedSoundPack(item.id)
-                    if (state.prefs.soundsEnabled) SoundEffects.playComplete(item.id)
-                } else {
-                    viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
-                }
-            }
+        CliSectionHeader(
+            title = "sound packs",
+            trailing = state.prefs.selectedSoundPack,
+            expanded = soundsExpanded,
+            onToggle = { onToggleGroup("sounds") }
         )
+    }
+    if (soundsExpanded) {
+        items(
+            XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.SOUND_PACK },
+            key = { "snd_${it.id}" }
+        ) { item ->
+            val unlocked = lv >= item.requiredLevel
+            val selected = state.prefs.selectedSoundPack == item.id
+            CliMenuRow(
+                label = item.name.lowercase(Locale.ROOT),
+                detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
+                trailing = when {
+                    selected -> "active"
+                    unlocked -> "use"
+                    else -> "lv ${item.requiredLevel}"
+                },
+                onClick = {
+                    if (unlocked) {
+                        viewModel.updateSelectedSoundPack(item.id)
+                        if (state.prefs.soundsEnabled) SoundEffects.playComplete(item.id)
+                    } else {
+                        viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
+                    }
+                }
+            )
+        }
+    } else {
+        item(key = "sound_packs_div") { CliHairline() }
     }
 
     item(key = "badges_hdr") {
-        CliSectionHeader(title = "header emblems")
-    }
-    items(
-        XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.APP_BADGE },
-        key = { "bdg_${it.id}" }
-    ) { item ->
-        val unlocked = lv >= item.requiredLevel
-        val selected = state.prefs.selectedAppBadge == item.id
-        CliMenuRow(
-            label = item.name.lowercase(Locale.ROOT),
-            detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
-            trailing = when {
-                selected -> "[active]"
-                unlocked -> "[use]"
-                else -> "[lv ${item.requiredLevel}]"
-            },
-            onClick = {
-                if (unlocked) viewModel.updateSelectedAppBadge(item.id)
-                else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
-            }
+        CliSectionHeader(
+            title = "header emblems",
+            trailing = state.prefs.selectedAppBadge,
+            expanded = badgesExpanded,
+            onToggle = { onToggleGroup("badges") }
         )
+    }
+    if (badgesExpanded) {
+        items(
+            XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.APP_BADGE },
+            key = { "bdg_${it.id}" }
+        ) { item ->
+            val unlocked = lv >= item.requiredLevel
+            val selected = state.prefs.selectedAppBadge == item.id
+            CliMenuRow(
+                label = item.name.lowercase(Locale.ROOT),
+                detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
+                trailing = when {
+                    selected -> "active"
+                    unlocked -> "use"
+                    else -> "lv ${item.requiredLevel}"
+                },
+                onClick = {
+                    if (unlocked) viewModel.updateSelectedAppBadge(item.id)
+                    else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
+                }
+            )
+        }
+    } else {
+        item(key = "badges_div") { CliHairline() }
     }
 
     item(key = "frames_hdr") {
-        CliSectionHeader(title = "flex card frames")
-    }
-    items(
-        XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.CARD_FRAME },
-        key = { "frm_${it.id}" }
-    ) { item ->
-        val unlocked = lv >= item.requiredLevel
-        val selected = state.prefs.selectedCardFrame == item.id
-        CliMenuRow(
-            label = item.name.lowercase(Locale.ROOT),
-            detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
-            trailing = when {
-                selected -> "[active]"
-                unlocked -> "[use]"
-                else -> "[lv ${item.requiredLevel}]"
-            },
-            onClick = {
-                if (unlocked) viewModel.updateSelectedCardFrame(item.id)
-                else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
-            }
+        CliSectionHeader(
+            title = "flex card frames",
+            trailing = state.prefs.selectedCardFrame,
+            expanded = framesExpanded,
+            onToggle = { onToggleGroup("frames") }
         )
+    }
+    if (framesExpanded) {
+        items(
+            XpAndLevelCalculator.allUnlockables.filter { it.kind == UnlockKind.CARD_FRAME },
+            key = { "frm_${it.id}" }
+        ) { item ->
+            val unlocked = lv >= item.requiredLevel
+            val selected = state.prefs.selectedCardFrame == item.id
+            CliMenuRow(
+                label = item.name.lowercase(Locale.ROOT),
+                detail = if (unlocked) item.description.lowercase(Locale.ROOT) else "requires lv ${item.requiredLevel}",
+                trailing = when {
+                    selected -> "active"
+                    unlocked -> "use"
+                    else -> "lv ${item.requiredLevel}"
+                },
+                onClick = {
+                    if (unlocked) viewModel.updateSelectedCardFrame(item.id)
+                    else viewModel.showNotice("reach lv ${item.requiredLevel} to unlock ${item.name.lowercase(Locale.ROOT)}")
+                }
+            )
+        }
+    } else {
+        item(key = "frames_div") { CliHairline() }
     }
 
     item(key = "level_path_hdr") {
@@ -233,13 +269,15 @@ fun LazyListScope.profileCoreSection(
             .coerceAtLeast(0)
         CliSectionHeader(
             title = "level path 1–60",
-            trailing = if (state.levelProgress.isMaxLevel) "max lv 60" else "${xpToCap} xp to 60"
+            trailing = if (state.levelProgress.isMaxLevel) "max lv 60" else "lv $lv · ${xpToCap}xp left",
+            expanded = levelPathExpanded,
+            onToggle = { onToggleGroup("level_path") }
         )
     }
 
     val stageByLevel = CoreStage.entries.associateBy { it.minLevel }
     val unlockablesByLevel = XpAndLevelCalculator.allUnlockables.groupBy { it.requiredLevel }
-    val levels = (1..XpAndLevelCalculator.MAX_LEVEL).toList()
+    val levels = if (levelPathExpanded) (1..XpAndLevelCalculator.MAX_LEVEL).toList() else emptyList()
 
     items(levels, key = { "lv_path_$it" }) { pathLv ->
         val palette = DaemonTheme.palette
@@ -390,10 +428,10 @@ fun LazyListScope.profileTrophiesSection(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "## ${family.label}",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = family.label,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = palette.ink
+                        color = palette.dim
                     )
                 }
                 Text(
@@ -403,11 +441,11 @@ fun LazyListScope.profileTrophiesSection(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 familyDefs.forEach { def ->
                     val ent = achievementMap[def.id]
@@ -426,12 +464,12 @@ fun LazyListScope.profileTrophiesSection(
                             .defaultMinSize(minHeight = 76.dp)
                             .background(
                                 if (unlocked) palette.surface else palette.bg,
-                                RoundedCornerShape(2.dp)
+                                RoundedCornerShape(4.dp)
                             )
                             .border(
-                                if (unlocked) 1.5.dp else 1.dp,
-                                if (unlocked) palette.ink else palette.hairline,
-                                RoundedCornerShape(2.dp)
+                                if (unlocked) 1.dp else 1.dp,
+                                if (unlocked) palette.ink else palette.hairline.copy(alpha = 0.55f),
+                                RoundedCornerShape(4.dp)
                             )
                             .clickable(role = Role.Button, onClick = { onSelectTrophy(def) })
                             .padding(horizontal = 6.dp, vertical = 8.dp)

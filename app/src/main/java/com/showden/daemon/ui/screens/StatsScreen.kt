@@ -2,6 +2,7 @@ package com.showden.daemon.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -115,7 +116,7 @@ fun StatsScreen(
             item(key = "range_tabs") {
                 val ranges = StatsRange.entries
                 val labels = listOf("7d", "30d", "90d", "1y", "all", "rng")
-                Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
                     CliSegmentedPicker(
                         options = labels,
                         selectedIndex = ranges.indexOf(state.statsRange).coerceAtLeast(0),
@@ -129,7 +130,6 @@ fun StatsScreen(
                         }
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
                 CliHairline()
             }
 
@@ -163,18 +163,18 @@ fun StatsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 4.dp)
+                                .padding(horizontal = 20.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             summary.systemReportLines.take(visibleLineCount).forEach { line ->
                                 Text(
-                                    text = "> ${line.lowercase(Locale.ROOT)}",
+                                    text = line.lowercase(Locale.ROOT),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = palette.ink,
-                                    modifier = Modifier.padding(vertical = 3.dp)
+                                    color = palette.dim
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                     }
                     CliHairline()
                 }

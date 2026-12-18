@@ -33,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -151,7 +153,7 @@ fun ContributionHeatmapSection(dayCells: List<DayCellStat>) {
                                         Spacer(modifier = Modifier.size(cellSize))
                                     } else {
                                         val fill = when {
-                                            cell.fillRatio <= 0f -> palette.hairline
+                                            cell.fillRatio <= 0f -> palette.hairline.copy(alpha = 0.4f)
                                             cell.fillRatio < 0.4f -> palette.dim.copy(alpha = 0.45f)
                                             cell.fillRatio < 0.8f -> palette.dim
                                             else -> palette.ink
@@ -160,9 +162,10 @@ fun ContributionHeatmapSection(dayCells: List<DayCellStat>) {
                                         Box(
                                             modifier = Modifier
                                                 .size(cellSize)
+                                                .clip(RoundedCornerShape(2.dp))
                                                 .background(fill)
                                                 .then(
-                                                    if (isSelected) Modifier.border(1.5.dp, palette.ink)
+                                                    if (isSelected) Modifier.border(1.5.dp, palette.ink, RoundedCornerShape(2.dp))
                                                     else Modifier
                                                 )
                                                 .clickable { selectedCell = cell }
@@ -175,14 +178,14 @@ fun ContributionHeatmapSection(dayCells: List<DayCellStat>) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "0% ░ ▒ ▓ █ 100%",
+                    text = "less ░ ▒ ▓ █ more",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.dim
                 )
@@ -202,7 +205,7 @@ fun ContributionHeatmapSection(dayCells: List<DayCellStat>) {
             if (!selectedCell?.notes.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "> note: ${selectedCell?.notes?.joinToString(" | ").orEmpty()}",
+                    text = "note: ${selectedCell?.notes?.joinToString(" | ").orEmpty()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.dim
                 )
@@ -266,16 +269,17 @@ fun WeeklyBarsSection(
                 ) {
                     val count = weeklyBars.size.coerceAtLeast(1)
                     val slotW = size.width / count
-                    val barW = (slotW * 0.56f).coerceAtLeast(6f)
-                    // Baseline + mid axis hairline
+                    val barW = (slotW * 0.52f).coerceAtLeast(6f)
+                    val radius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                    // Subtle baseline + mid axis hairline
                     drawLine(
-                        color = palette.hairline,
+                        color = palette.hairline.copy(alpha = 0.45f),
                         start = Offset(0f, size.height * 0.5f),
                         end = Offset(size.width, size.height * 0.5f),
                         strokeWidth = 1.dp.toPx()
                     )
                     drawLine(
-                        color = palette.hairline,
+                        color = palette.hairline.copy(alpha = 0.65f),
                         start = Offset(0f, size.height - 1f),
                         end = Offset(size.width, size.height - 1f),
                         strokeWidth = 1.dp.toPx()
@@ -283,20 +287,16 @@ fun WeeklyBarsSection(
                     weeklyBars.forEachIndexed { idx, bar ->
                         val x = idx * slotW + (slotW - barW) / 2f
                         val h = (bar.ratio * growth * size.height).coerceAtLeast(2.dp.toPx())
-                        drawRect(
-                            color = palette.surface,
-                            topLeft = Offset(x, 0f),
-                            size = Size(barW, size.height)
-                        )
-                        drawRect(
+                        drawRoundRect(
                             color = if (idx == selectedIdx || bar.ratio >= 0.7f) palette.ink else palette.dim,
                             topLeft = Offset(x, size.height - h),
-                            size = Size(barW, h)
+                            size = Size(barW, h),
+                            cornerRadius = radius
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -327,15 +327,15 @@ fun WeeklyBarsSection(
                 }
             }
             weeklyBars.getOrNull(selectedIdx)?.let { sel ->
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "> week ${sel.label.lowercase(Locale.ROOT)}: ${sel.completed}/${sel.scheduled} done (${(sel.ratio * 100).toInt()}%)",
+                    text = "week ${sel.label.lowercase(Locale.ROOT)} · ${sel.completed}/${sel.scheduled} done (${(sel.ratio * 100).toInt()}%)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.ink
+                    color = palette.dim
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         }
         CliHairline()
     }
@@ -389,24 +389,23 @@ fun WeekdayPerformanceSection(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(68.dp)
-                            .background(palette.surface)
-                            .then(if (isSel) Modifier.border(1.dp, palette.ink) else Modifier),
+                            .height(64.dp),
                         contentAlignment = Alignment.BottomCenter
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height((68f * day.ratio * growth).coerceAtLeast(2f).dp)
+                                .fillMaxWidth(0.7f)
+                                .height((64f * day.ratio * growth).coerceAtLeast(2f).dp)
+                                .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
                                 .background(if (day.ratio >= 0.7f || isSel) palette.ink else palette.dim)
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = day.shortLabel.lowercase(Locale.ROOT),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
-                        color = palette.ink,
+                        color = if (isSel) palette.ink else palette.dim,
                         maxLines = 1
                     )
                 }
@@ -414,13 +413,13 @@ fun WeekdayPerformanceSection(
         }
         selectedWeekday?.let { sel ->
             Text(
-                text = "> ${sel.dayOfWeek.name.lowercase(Locale.ROOT)}: ${sel.count}/${sel.scheduledCount} completed (${(sel.ratio * 100).toInt()}%)",
+                text = "${sel.dayOfWeek.name.lowercase(Locale.ROOT)} · ${sel.count}/${sel.scheduledCount} completed (${(sel.ratio * 100).toInt()}%)",
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.ink,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
+                color = palette.dim,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
             )
         }
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         }
         CliHairline()
     }
@@ -590,34 +589,42 @@ fun MonthCalendarSection(
                             val epoch = date.toEpochDay()
                             val fill = cellMap[epoch]?.fillRatio ?: 0f
                             val isToday = epoch == todayEpochDay
-                            val dither = when {
-                                fill <= 0f -> " "
-                                fill < 0.35f -> "░"
-                                fill < 0.7f -> "▒"
-                                fill < 0.99f -> "▓"
-                                else -> "█"
+                            val dotColor = when {
+                                fill <= 0f -> Color.Transparent
+                                fill < 0.35f -> palette.hairline
+                                fill < 0.7f -> palette.dim.copy(alpha = 0.65f)
+                                fill < 0.99f -> palette.dim
+                                else -> palette.ink
                             }
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .defaultMinSize(minHeight = 42.dp)
-                                    .background(if (isToday) palette.ink else Color.Transparent)
+                                    .defaultMinSize(minHeight = 40.dp)
                                     .padding(vertical = 3.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
                             ) {
-                                Text(
-                                    text = "${date.dayOfMonth}",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        textDecoration = if (isToday) TextDecoration.Underline else TextDecoration.None
-                                    ),
-                                    fontWeight = if (isToday || fill > 0f) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isToday) palette.bg else palette.ink
-                                )
-                                Text(
-                                    text = dither,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isToday) palette.bg else palette.dim
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 26.dp, height = 22.dp)
+                                        .background(
+                                            if (isToday) palette.ink else Color.Transparent,
+                                            RoundedCornerShape(4.dp)
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "${date.dayOfMonth}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isToday || fill > 0f) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isToday) palette.bg else palette.ink
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(if (fill >= 0.99f) 10.dp else 5.dp)
+                                        .height(3.dp)
+                                        .background(dotColor, RoundedCornerShape(2.dp))
                                 )
                             }
                         }

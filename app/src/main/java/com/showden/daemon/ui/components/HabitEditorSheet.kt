@@ -223,7 +223,7 @@ fun HabitEditorSheet(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Text("## basics", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = palette.ink)
+                    Text("basics", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.dim)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text("name", style = MaterialTheme.typography.bodySmall, color = palette.dim)
                     CliInput(
@@ -300,7 +300,7 @@ fun HabitEditorSheet(
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("## schedule", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = palette.ink)
+                    Text("schedule", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.dim)
                     EditorFieldRow(
                         label = "schedule",
                         value = scheduleSummary,
@@ -385,7 +385,7 @@ fun HabitEditorSheet(
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("## reminders", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = palette.ink)
+                    Text("reminders", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.dim)
                     EditorFieldRow(
                         label = "reminders",
                         value = if (reminders.isEmpty()) "none (+ add)" else reminders.joinToString(", "),
@@ -412,7 +412,7 @@ fun HabitEditorSheet(
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("## extra", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = palette.ink)
+                    Text("extra", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.dim)
                     EditorFieldRow(
                         label = "start",
                         value = LocalDate.ofEpochDay(startEpochDay).toString(),

@@ -213,7 +213,7 @@ fun TodayScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
@@ -264,7 +264,7 @@ fun TodayScreen(
                                 ascendedBurstTick = ascendedBurstTick,
                                 tapReactionTick = coreTapTick,
                                 holdProgress = holdProgress,
-                                modifier = Modifier.size(116.dp)
+                                modifier = Modifier.size(104.dp)
                             )
                             if (!state.prefs.coreHoldHintSeen && holdProgress <= 0.02f) {
                                 Text(
@@ -274,16 +274,16 @@ fun TodayScreen(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(18.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             if (holdProgress > 0.02f) {
                                 Text(
-                                    text = "> loading profile…",
+                                    text = "opening flex card…",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = palette.ink
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(10.dp))
                                 CliProgressBar(
                                     progress = holdProgress,
                                     segments = 6,
@@ -304,24 +304,17 @@ fun TodayScreen(
                                         modifier = Modifier.padding(bottom = 5.dp)
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${state.coreStage.label.lowercase(Locale.ROOT)} core",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = palette.dim,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "lv ${state.levelProgress.level} · ${state.levelProgress.currentLevelXp}/${state.levelProgress.xpForNextLevel} xp",
+                                    text = "${state.coreStage.label.lowercase(Locale.ROOT)} · lv ${state.levelProgress.level} (${state.levelProgress.currentLevelXp}/${state.levelProgress.xpForNextLevel} xp)",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = palette.dim,
+                                    color = palette.ink.copy(alpha = 0.8f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "uptime ${state.totalUptimeDisplay}d · shields ${state.shields}",
+                                    text = "${state.totalUptimeDisplay}d uptime · ${state.shields} shields",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = palette.dim,
                                     maxLines = 1,
@@ -349,17 +342,16 @@ fun TodayScreen(
                         Box(
                             modifier = Modifier
                                 .background(
-                                    if (state.dailyQuestClaimed) Color.Transparent else palette.ink,
-                                    RoundedCornerShape(2.dp)
+                                    if (state.dailyQuestClaimed) Color.Transparent else palette.surface,
+                                    RoundedCornerShape(4.dp)
                                 )
-                                .border(1.dp, palette.ink, RoundedCornerShape(2.dp))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
                                 text = if (state.dailyQuestClaimed) "cleared" else "quest",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (state.dailyQuestClaimed) palette.dim else palette.bg
+                                color = if (state.dailyQuestClaimed) palette.dim else palette.ink
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
@@ -377,7 +369,7 @@ fun TodayScreen(
                         ) {
                             Text(
                                 text = "+20xp",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = if (state.dailyQuestClaimed) palette.dim else palette.ink
                             )
@@ -397,40 +389,19 @@ fun TodayScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, end = 8.dp, top = 4.dp),
+                        .padding(start = 20.dp, end = 8.dp, top = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Text(
+                        text = if (state.selectedEpochDay == state.todayEpochDay) "today · $dateLabel" else dateLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (state.isSelectedDayFuture) palette.dim else palette.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
-                    ) {
-                        IconButton(onClick = { onShiftWeek(-1) }) {
-                            DaemonIcon(
-                                iconKey = "chevron_left",
-                                tint = palette.dim,
-                                modifier = Modifier.size(18.dp),
-                                contentDescription = "Previous week"
-                            )
-                        }
-                        Text(
-                            text = if (state.selectedEpochDay == state.todayEpochDay) "today · $dateLabel" else dateLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (state.isSelectedDayFuture) palette.dim else palette.ink,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        IconButton(onClick = { onShiftWeek(1) }) {
-                            DaemonIcon(
-                                iconKey = "chevron_right",
-                                tint = palette.dim,
-                                modifier = Modifier.size(18.dp),
-                                contentDescription = "Next week"
-                            )
-                        }
-                    }
+                    )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (state.selectedEpochDay != state.todayEpochDay) {
@@ -442,12 +413,28 @@ fun TodayScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "[today]",
+                                    text = "today",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = palette.ink
                                 )
                             }
+                        }
+                        IconButton(onClick = { onShiftWeek(-1) }) {
+                            DaemonIcon(
+                                iconKey = "chevron_left",
+                                tint = palette.dim,
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = "Previous week"
+                            )
+                        }
+                        IconButton(onClick = { onShiftWeek(1) }) {
+                            DaemonIcon(
+                                iconKey = "chevron_right",
+                                tint = palette.dim,
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = "Next week"
+                            )
                         }
                         IconButton(
                             onClick = { showCalendarSheet = true },
@@ -456,7 +443,7 @@ fun TodayScreen(
                             DaemonIcon(
                                 iconKey = "calendar",
                                 tint = palette.ink,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(19.dp),
                                 contentDescription = "Open calendar"
                             )
                         }
@@ -467,7 +454,7 @@ fun TodayScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
                                 onDragEnd = {
@@ -481,52 +468,64 @@ fun TodayScreen(
                         }
                 ) {
                     state.weekStrip.forEach { cell ->
-                        val dither = when {
-                            cell.isFuture -> " "
-                            cell.fillRatio <= 0f && cell.hasScheduled -> "·"
-                            cell.fillRatio <= 0f -> " "
-                            cell.fillRatio < 0.35f -> "░"
-                            cell.fillRatio < 0.7f -> "▒"
-                            cell.fillRatio < 0.99f -> "▓"
-                            else -> "█"
-                        }
-                        val inverted = cell.isSelected
+                        val selected = cell.isSelected
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = 2.dp)
-                                .defaultMinSize(minHeight = 60.dp)
-                                .background(if (inverted) palette.ink else Color.Transparent, RoundedCornerShape(2.dp))
+                                .defaultMinSize(minHeight = 56.dp)
                                 .clickable { onSelectDay(cell.epochDay) }
-                                .padding(vertical = 8.dp),
+                                .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
+                            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                         ) {
                             Text(
                                 text = cell.dayLetter.lowercase(Locale.ROOT),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = when {
-                                    inverted -> palette.bg
-                                    cell.isFuture -> palette.dim.copy(alpha = 0.55f)
+                                    selected -> palette.ink
+                                    cell.isFuture -> palette.dim.copy(alpha = 0.5f)
                                     else -> palette.dim
                                 }
                             )
-                            Text(
-                                text = cell.dayNumber,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    textDecoration = if (cell.isToday) TextDecoration.Underline else TextDecoration.None
-                                ),
-                                fontWeight = if (cell.isToday || cell.isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = when {
-                                    inverted -> palette.bg
-                                    cell.isFuture -> palette.dim.copy(alpha = 0.55f)
-                                    else -> palette.ink
-                                }
-                            )
-                            Text(
-                                text = dither,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (inverted) palette.bg else palette.dim
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 30.dp, height = 24.dp)
+                                    .background(
+                                        if (selected) palette.ink else Color.Transparent,
+                                        RoundedCornerShape(4.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = cell.dayNumber,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        textDecoration = if (cell.isToday && !selected) TextDecoration.Underline else TextDecoration.None
+                                    ),
+                                    fontWeight = if (cell.isToday || selected) FontWeight.Bold else FontWeight.Normal,
+                                    color = when {
+                                        selected -> palette.bg
+                                        cell.isFuture -> palette.dim.copy(alpha = 0.5f)
+                                        else -> palette.ink
+                                    }
+                                )
+                            }
+                            val barColor = when {
+                                cell.isFuture -> Color.Transparent
+                                cell.fillRatio >= 0.99f -> palette.ink
+                                cell.fillRatio > 0f -> palette.dim
+                                cell.hasScheduled -> palette.hairline
+                                else -> Color.Transparent
+                            }
+                            val barWidth = when {
+                                cell.fillRatio >= 0.99f -> 14.dp
+                                cell.fillRatio > 0f -> 8.dp
+                                else -> 4.dp
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .width(barWidth)
+                                    .height(3.dp)
+                                    .background(barColor, RoundedCornerShape(2.dp))
                             )
                         }
                     }
@@ -544,7 +543,7 @@ fun TodayScreen(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 CliHairline()
             }
 
@@ -837,10 +836,10 @@ fun TodayScreen(
             CliHairline()
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "## past notes",
+                text = "past notes",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = palette.ink
+                color = palette.dim
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (pastNotes.isEmpty()) {
@@ -1177,16 +1176,10 @@ private fun HabitTerminalRow(
                         }
                     )
                     val subtitle = when (row.habit.type) {
-                        HabitType.CHECK -> if (skipped) "skipped · uptime preserved" else row.log?.note?.takeIf { it.isNotBlank() }
-                        HabitType.COUNT, HabitType.AMOUNT -> {
-                            val unitStr = row.habit.unit.trim()
-                            if (unitStr.isNotEmpty()) "$unitStr · ${row.streak.currentUptime}d" else "${row.streak.currentUptime}d uptime"
-                        }
-                        HabitType.TIMER -> {
-                            val mins = row.habit.targetValue.toInt()
-                            if (completed) "${mins}m focused" else "${mins}m timer"
-                        }
-                        HabitType.QUIT -> "${row.streak.currentUptime}d clean"
+                        HabitType.CHECK -> if (skipped) "skipped" else row.log?.note?.takeIf { it.isNotBlank() }
+                        HabitType.COUNT, HabitType.AMOUNT -> row.habit.unit.trim().takeIf { it.isNotEmpty() }
+                        HabitType.TIMER -> "${row.habit.targetValue.toInt()}m"
+                        HabitType.QUIT -> if (row.streak.currentUptime > 0) "${row.streak.currentUptime}d clean" else null
                     }
                     if (!subtitle.isNullOrBlank()) {
                         Text(
@@ -1320,16 +1313,16 @@ private fun HabitTerminalRow(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 100.dp, end = 20.dp, bottom = 8.dp)
+                        .padding(start = 64.dp, end = 20.dp, bottom = 10.dp)
                         .height(2.dp)
-                        .background(palette.hairline)
+                        .background(palette.hairline.copy(alpha = 0.45f), RoundedCornerShape(1.dp))
                 ) {
                     if (ratio > 0f) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(ratio)
                                 .height(2.dp)
-                                .background(palette.ink)
+                                .background(palette.ink, RoundedCornerShape(1.dp))
                         )
                     }
                 }

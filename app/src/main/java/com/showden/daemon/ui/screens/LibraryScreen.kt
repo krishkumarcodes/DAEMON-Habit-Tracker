@@ -4,9 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -61,7 +58,6 @@ import com.showden.daemon.ui.components.CliSectionHeader
 import com.showden.daemon.ui.icons.DaemonIcon
 import com.showden.daemon.ui.theme.DaemonTheme
 import java.util.Locale
-import kotlin.math.abs
 
 @Composable
 fun LibraryScreen(
@@ -331,15 +327,6 @@ fun LibraryScreen(
                 )
             }
 
-            if (query.isBlank()) {
-                item(key = "cat_dot_art") {
-                    CategoryDotMatrixBanner(
-                        category = selectedCategory,
-                        count = filteredTemplates.size
-                    )
-                }
-            }
-
             if (filteredTemplates.isEmpty()) {
                 item(key = "lib_empty") {
                     CliEmptyState(
@@ -405,17 +392,17 @@ fun LibraryScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 val defaultLabel = when (tpl.type) {
-                                    HabitType.CHECK -> "${tpl.type.label} · ${tpl.scheduleType.label}"
-                                    HabitType.QUIT -> "quit · daily clean"
+                                    HabitType.CHECK -> tpl.scheduleType.label
+                                    HabitType.QUIT -> "quit · clean tracker"
                                     else -> {
                                         val tgt = if (tpl.targetValue % 1.0 == 0.0) tpl.targetValue.toInt().toString() else tpl.targetValue.toString()
-                                        "${tpl.type.label} ($tgt ${tpl.unit}) · ${tpl.scheduleType.label}"
+                                        "${tpl.scheduleType.label} · $tgt ${tpl.unit}".trim()
                                     }
                                 }.lowercase(Locale.ROOT)
                                 Text(
                                     text = defaultLabel,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = palette.dim,
+                                    color = palette.dim.copy(alpha = 0.8f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -504,61 +491,5 @@ fun LibraryScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CategoryDotMatrixBanner(
-    category: String,
-    count: Int
-) {
-    val palette = DaemonTheme.palette
-    val seed = remember(category) { abs(category.hashCode()) }
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Canvas(
-                modifier = Modifier
-                    .size(56.dp, 36.dp)
-                    .border(1.dp, palette.hairline, RoundedCornerShape(2.dp))
-                    .background(palette.surface)
-            ) {
-                val cols = 9
-                val rows = 5
-                val stepX = size.width / (cols + 1)
-                val stepY = size.height / (rows + 1)
-                for (r in 1..rows) {
-                    for (c in 1..cols) {
-                        val bit = ((seed shr ((r * 3 + c) % 24)) and 1) == 1 || (r + c + seed) % 3 == 0
-                        if (bit) {
-                            drawCircle(
-                                color = if ((r + c) % 2 == 0) palette.ink else palette.dim,
-                                radius = 2.dp.toPx(),
-                                center = Offset(c * stepX, r * stepY)
-                            )
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${category.lowercase(Locale.ROOT)} // templates",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.ink
-                )
-                Text(
-                    text = "$count curated daemons · tap to customize & spawn",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.dim
-                )
-            }
-        }
-        CliHairline()
     }
 }

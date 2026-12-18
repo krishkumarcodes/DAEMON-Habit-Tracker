@@ -6,7 +6,7 @@
   <line x1="16" y1="54" x2="944" y2="54" stroke="#262626" stroke-width="1"/>
   <rect x="34" y="29" width="8" height="12" fill="#F5F5F5"/>
   <text x="52" y="40" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8C8C8C" letter-spacing="1.2">daemon // process-monitor</text>
-  <text x="924" y="40" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8C8C8C" letter-spacing="1">v1.3 · STABLE · MIT</text>
+  <text x="924" y="40" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8C8C8C" letter-spacing="1">v1.4 · STABLE · MIT</text>
 
   <!-- Subtle Hairline Divider between Core & Prompt -->
   <line x1="242" y1="74" x2="242" y2="262" stroke="#1E1E1E" stroke-width="1" stroke-dasharray="3 4"/>
